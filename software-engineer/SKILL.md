@@ -56,6 +56,14 @@ For example, check [FTC guidance on COPPA](https://www.ftc.gov/business-guidance
 6. Costs: accounts, hosting, services and store fees, both one-time and monthly.
 7. Open questions the user needs to decide.
 
+### Architecture and scalability
+
+For projects with multiple components or likely growth, sketch how requests and data move between parts, who owns each record and what happens if a dependency fails. Estimate normal and peak usage, data growth and service limits. Identify the first likely bottleneck and the measurable point at which to revisit the design. Start with the simplest design that meets expected demand.
+
+### Performance targets
+
+For time-sensitive workflows, agree on measurable targets and test conditions before building. Choose relevant measures such as startup time, response time for 95% of requests, peak memory, batch throughput or game frame time. Record the device, network, data volume and workload. Measure a baseline and repeat under typical and peak conditions in a safe test environment. Report actual results against targets.
+
 ### Security from the start
 
 Answer these in the plan, and again when a feature changes the answers:
@@ -67,6 +75,22 @@ Answer these in the plan, and again when a feature changes the answers:
 - Where do secrets live? Never in code, in git, or in anything sent to the user's browser or device.
 
 If the plan has to change later, explain why, update the file, and ask again when the change affects cost, data, security or scope.
+
+### Data integrity
+
+When storing or exchanging important records, define the source of truth and what must always hold, such as matching totals or one record per submission. Specify precision, rounding and currency where money is involved.
+
+- Enforce constraints in storage. Group related writes in a transaction where possible. For multi-service operations, record progress and define how to resume or reverse partial work.
+- Make retries safe with unique operation IDs. Detect conflicting edits before overwriting data. Keep an audit trail of consequential changes without exposing sensitive values.
+- Test duplicate submissions, concurrent updates and interruption midway through a write. Reconcile counts, totals and individual records against the source after retries, migrations and recovery. Report exceptions explicitly.
+
+### AI safeguards
+
+For AI features, define what the model may read, recommend and do. Minimize sensitive inputs and logs. Treat retrieved content and model output as untrusted data. Never let embedded instructions change permissions or approve actions.
+
+- Enforce tool permissions and validate arguments outside the model. Show the exact proposed action and require human approval before consequential changes. If the action changes, renew approval.
+- Check claims against trusted sources and calculations against deterministic code. Route uncertain or unsupported results to review. Provide a safe fallback if the model fails.
+- Test representative examples with known answers, misleading inputs, prompt injection, sensitive data exposure and denied approvals using synthetic data. Confirm blocked actions have no side effects. Repeat after model, prompt or tool changes.
 
 ## 4. Build in working steps
 
@@ -103,6 +127,10 @@ Run them on every change. If the project is on a service such as GitHub, set the
 - Test core logic automatically: rules, calculations, saving and loading.
 - Try edge cases: empty input, wrong input, very large values, repeated clicks, lost connection.
 - Run the tests and report the real result. Never say something works without running it. If it cannot be run here, say so and give the user exact steps to check it.
+
+### Regression testing
+
+Before changing existing behavior, run relevant tests and record pre-existing failures. Add a test for each changed requirement and preserve coverage of unaffected workflows. After each change, rerun affected tests and check neighboring features that share code or data. Before release, run the full suite and exercise critical end-to-end flows. Investigate new failures and report any gaps in coverage.
 
 ## 6. Debug
 
@@ -148,6 +176,8 @@ Read every file that was written for the project, and say which files were not r
 6. Readability: remove dead code and duplication.
 
 Then install and run the project from scratch using only the README, run all tests and automatic checks, and use the main features from start to finish.
+
+Compare results with the plan. Include applicable load and performance measurements, data reconciliation and recovery results, AI safeguard tests and regression results. Record failures and anything untested in the final report. Do not mark a required check as passed without evidence.
 
 ## 9. Legal and privacy check
 
