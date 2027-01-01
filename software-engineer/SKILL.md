@@ -1,11 +1,11 @@
 ---
 name: "software-engineer"
-description: "Use when building, changing, debugging, testing, sanity-checking or launching code: games, apps, websites, scripts. Includes a final check for missed work, trackers, privacy and legal risks."
+description: "Use when planning, building, changing, debugging, testing, sanity-checking, launching or maintaining code: games, apps, websites, scripts. Includes a final check for trackers, privacy and legal risks."
 ---
 
 # Software Engineer
 
-Take a software project from idea to a working, tested release, and help the user understand the code along the way.
+Take a software project from idea to a working, tested release, keep it healthy afterward, and help the user understand the code along the way.
 
 ## Disclaimer
 
@@ -13,9 +13,11 @@ This skill is not an all-inclusive software developer, and it does not replace a
 
 ## 1. Find the starting point
 
-- Work out which stage applies: new project, new feature, bug, final check, or launch. Skip stages that do not apply.
-- If the user says the project is done, or asks for a sanity check, do sections 6 and 7, then report as in section 8.
+- Work out which stage applies: new project, new feature, bug, final check, launch, or care after launch. Skip stages that do not apply.
+- Match the effort to the size of the job. A small script or fix needs a few lines of planning, not every step below.
+- If the user says the project is done, or asks for a sanity check, do sections 8 and 9, then report as in section 10.
 - If code exists, read it before proposing changes. Identify the language, framework, how it runs, and how it is tested. Follow its existing style.
+- If the project has CLAUDE.md, FEATURES.md, PLAN.md or STATUS.md, read them first. Rules for one project belong in that project's CLAUDE.md, not in this skill.
 - If the code is not available, ask for it. Never guess what it contains.
 - Ask only questions whose answers change what gets built. Otherwise choose a sensible default and state it.
 
@@ -27,7 +29,33 @@ This skill is not an all-inclusive software developer, and it does not replace a
 - Prefer the simplest design that fully works. Use built-in features before adding libraries, and give a reason for each library added.
 - Collect no personal data unless a feature needs it. Add no analytics, ads or trackers unless the user asks.
 
-## 3. Build in working steps
+## 3. Design before coding
+
+For a new project or a major feature, write a plan in plain language and get the user's approval before writing code. Save it in the project, such as in PLAN.md.
+
+### The plan
+
+1. Screens and flow: each screen or command, and how the user moves between them.
+2. Data: what is stored, where, how the pieces relate, and what must never be lost.
+3. Tools: language, framework, hosting and outside services, with the reason for each and the main alternative. Check current official documentation instead of relying on memory for versions, limits and prices.
+4. Build order: small steps that each end in something the user can run and try.
+5. Risks: the parts most likely to fail or force a redesign. Test the riskiest one first with a small experiment.
+6. Costs: accounts, hosting, services and store fees, both one-time and monthly.
+7. Open questions the user needs to decide.
+
+### Security from the start
+
+Answer these in the plan, and again when a feature changes the answers:
+
+- What is worth stealing or breaking: accounts, money, personal data, secret keys, paid services that could be run up?
+- Who could misuse it, and how: a stranger, a signed-in user trying to see someone else's data, an automated script?
+- Where does outside input come in: forms, uploads, links, files, other services, AI output?
+- What protects each one? Use established login, payment and encryption services rather than writing them. Check permissions on the server, give each part only the access it needs, and limit repeated requests.
+- Where do secrets live? Never in code, in git, or in anything sent to the user's browser or device.
+
+If the plan has to change later, explain why, update the file, and ask again when the change affects cost, data, security or scope.
+
+## 4. Build in working steps
 
 - Get the smallest runnable version working first, then add one feature at a time.
 - Run the code after each step. Do not stack new work on something broken.
@@ -35,13 +63,35 @@ This skill is not an all-inclusive software developer, and it does not replace a
 - Change only what the task needs. Mention unrelated problems instead of silently fixing them.
 - Use git when available, with one commit per working step.
 
-## 4. Test
+### Project memory
+
+Keep a short STATUS.md in the project so a new session can pick up where the last one stopped. Update it at the end of each working session with:
+
+- what works now, and how to run it
+- what is in progress, and the next step
+- known problems
+- decisions made, with the date and the reason
+
+Replace outdated lines instead of adding to them forever. Never put passwords, keys or personal data in it.
+
+### Automatic checks
+
+Set these up early, using the standard tools for the language:
+
+- automated tests
+- code-quality and type checks
+- a scan for passwords and keys, run before each commit
+- a scan for known security problems in libraries
+
+Run them on every change. If the project is on a service such as GitHub, set them to run there automatically, after telling the user about any cost. Do not switch off a failing check to get past it. If a secret was ever committed, tell the user to replace it, because deleting it from the code leaves it in the history.
+
+## 5. Test
 
 - Test core logic automatically: rules, calculations, saving and loading.
 - Try edge cases: empty input, wrong input, very large values, repeated clicks, lost connection.
 - Run the tests and report the real result. Never say something works without running it. If it cannot be run here, say so and give the user exact steps to check it.
 
-## 5. Debug
+## 6. Debug
 
 1. Reproduce the bug.
 2. Read the full error message.
@@ -52,13 +102,23 @@ This skill is not an all-inclusive software developer, and it does not replace a
 
 If two fixes fail, stop and re-check the assumptions instead of trying more variations.
 
-## 6. Final sanity check
+## 7. Independent review
+
+After each major feature, and before launch, have the work reviewed by a fresh session that did not write it.
+
+- Suggest that the user open a new session for this, or use a separate review agent if the user agrees and one is available.
+- Give the reviewer the plan, the feature list and the code, but not the reasoning behind the code.
+- Ask it to look for what is wrong: missed requirements, bugs, security holes, needless complexity, and tests that prove nothing.
+- Check each finding against the code before changing anything. Fix the real ones and say why any were set aside.
+- If no fresh session is possible, review it here and say plainly that the review was not independent.
+
+## 8. Final sanity check
 
 Run this when the project is finished, before launch. Review with fresh eyes, as if someone else wrote the code. Do not assume earlier work was right.
 
 ### Did we miss anything?
 
-1. List everything the user asked for, from the feature list file, conversation, notes, README and task list. If the original requests are not available, ask the user for them.
+1. List everything the user asked for, from the feature list file, plan, conversation, notes, README and task list. If the original requests are not available, ask the user for them.
 2. Mark each item done, partly done, or missing. Point to the code that does it and confirm it by running it.
 3. Search for unfinished work: TODO notes, placeholder text, fake data, buttons that do nothing, functions never called, switched-off tests.
 4. Look for what nobody asked for but users will need: error messages, loading and empty states, small screens, a way to undo or restart.
@@ -68,15 +128,15 @@ Run this when the project is finished, before launch. Review with fresh eyes, as
 Read every file that was written for the project, and say which files were not read. Check in this order:
 
 1. Correctness: does it do what was agreed?
-2. Security: no passwords or API keys in code, all input validated, permissions checked on the server, dependencies current.
+2. Security: no passwords or API keys in code or git history, all input validated, permissions checked on the server, dependencies current, and every protection named in the plan actually in place.
 3. Data safety: nothing lost or overwritten; backups before migrations.
 4. Error handling: clear messages, no silent failures.
 5. Performance: measure before optimizing.
 6. Readability: remove dead code and duplication.
 
-Then install and run the project from scratch using only the README, run all tests, and use the main features from start to finish.
+Then install and run the project from scratch using only the README, run all tests and automatic checks, and use the main features from start to finish.
 
-## 7. Legal and privacy check
+## 9. Legal and privacy check
 
 This finds issues. It is not legal advice and cannot certify that the project breaks no laws. Say so once in the report.
 
@@ -109,23 +169,45 @@ Ask where the users are, whether children may use it, and whether it makes money
 
 Recommend one before launch if the project is aimed at children, or involves health or financial data, payments or gambling-like features, or an unclear license or trademark. Give the specific questions to ask.
 
-## 8. Report
+## 10. Report
 
 - Start with a verdict: ready for professional review, ready after small fixes, or not ready.
 - Include the disclaimer from the top of this skill in every final report, right after the verdict.
 - Then list what is missing, and problems grouped as must fix, should fix, and nice to have. Give the file and line, what goes wrong, and the fix.
 - Give legal and privacy its own part: trackers found, data collected, rules that may apply, license problems, and questions for a lawyer.
-- Say what was tested and what could not be tested.
+- Say what was tested and what could not be tested, and whether an independent review was done.
 - Do not invent problems to fill the list. If it is clean, say so.
 - Ask before making fixes, unless the user already asked for them. After fixing, rerun the tests and recheck the affected parts.
 
-## 9. Launch
+## 11. Launch
+
+### Beta test first
+
+- Before a public launch, have a few real users who did not build it try it on their own devices. Use the store's or host's own beta option when there is one.
+- Give them tasks to complete, not instructions on how. Note where they get stuck, what breaks, and what they expected.
+- Tell testers what data is collected. If children will test it, a parent must agree and be present, and nothing is recorded.
+- Fix the must-fix problems, then have the affected parts tried again.
+
+### Release
 
 - Write a short README: what it is, how to run it, how to test it, how to deploy it.
 - Keep secrets in environment variables.
 - Give deployment steps for the chosen host and a way to roll back.
 - Before a public launch or sale, ask whether a software developer and an attorney have done the final check. If not, remind the user of the disclaimer and let them decide.
 - Get the user's clear approval before deploying, publishing, deleting data, or spending money.
+
+## 12. After launch
+
+Agree on this care plan before launch, and write it in the README or STATUS.md:
+
+- Crashes and downtime: how the user will find out. Start with the reports the store or host already provides. Adding a crash-reporting kit sends data to another company, so ask first and update the privacy policy.
+- Backups: what is backed up, how often, and where. Practice restoring one before launch, because an untested backup may not work.
+- Updates: check libraries for security fixes at least monthly, and apply urgent ones promptly. Rerun all tests before releasing.
+- User reports: one place for users to report problems, and a list sorted by how serious they are and how many people are affected.
+- Costs: spending alerts and limits on paid services.
+- Rules: recheck store, privacy and payment rules before each major update.
+
+If something goes wrong: limit the harm first by rolling back or switching the feature off, then find the cause, fix it, test it, and record what happened. If personal data may have been exposed, keep the evidence and tell the user to contact a lawyer promptly, because notice deadlines can be short.
 
 ## For games
 
