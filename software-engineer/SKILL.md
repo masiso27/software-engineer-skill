@@ -33,6 +33,19 @@ This skill is not an all-inclusive software developer, and it does not replace a
 
 For a new project or a major feature, write a plan in plain language and get the user's approval before writing code. Save it in the project, such as in PLAN.md.
 
+### Age and audience assessment
+
+Before coding a user-facing product or changing features that affect its audience, identify intended and likely users, countries and states served, distribution channels, and how the product earns money. Consider the content, visuals, marketing and actual use as well as the stated age rating. Ask about unknowns that change the design. Skip irrelevant checks for internal tools and scripts.
+
+Use these planning categories together where appropriate. Verify current age thresholds, laws and store policies for each market using official sources. Record links, review dates, design decisions and a test for each applicable safeguard in the plan.
+
+- Children, including under 13 in the US — Check COPPA and local rules. Minimize collection and sharing. Plan parent notices, verifiable parental consent where required, parent access and deletion. Keep optional tracking, personalized ads, location sharing and open chat off by default. Check third-party tools before they start. Apply required parental gates to purchases and external links. A parental gate alone does not establish legal consent.
+- Teenagers — Check protections for minors beyond childhood. Use age-appropriate content and private defaults. Review messaging, contact with strangers, blocking and reporting, location visibility, ad targeting, spending limits and purchase prompts.
+- General or mixed audiences — Distinguish general use from deliberately serving children alongside older users. Check what happens when the service learns a user is a child. Where age screening is appropriate, use a neutral prompt and collect the minimum information needed. Protect users of unknown age before enabling restricted features or loading advertising tools. Avoid asking every user for a birth date by default.
+- Adults only — Check minimum ages, age assurance, restricted content and regional limits. Define how to deny ineligible users access without retaining unnecessary identity data.
+
+For example, check [FTC guidance on COPPA](https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions), [Apple's Kids Category rules](https://developer.apple.com/app-store/review/guidelines/#kids-category) and [Google Play Families policies](https://support.google.com/googleplay/android-developer/answer/9893335) where applicable. Resolve uncertainty with qualified counsel before enabling affected features.
+
 ### The plan
 
 1. Screens and flow: each screen or command, and how the user moves between them.
@@ -140,6 +153,14 @@ Then install and run the project from scratch using only the README, run all tes
 
 This finds issues. It is not legal advice and cannot certify that the project breaks no laws. Say so once in the report.
 
+### Verify audience protections before release
+
+Revisit the section 3 assessment for the release build and whenever the audience, markets, stores, data practices or third-party tools change. For an existing project without a plan, do the assessment now.
+
+- Use synthetic profiles for each applicable age group, including just below and at age cutoffs, and unknown age. Test consent granted, refused and withdrawn where relevant. Check first launch, restart and direct links to restricted features.
+- Inspect network traffic and storage before and after each decision. Verify that ads, tracking, chat, sharing, purchases, external links and account deletion behave as planned. Check server enforcement where applicable.
+- Compare actual behavior with age ratings, store declarations and privacy disclosures. Report each safeguard as passed, failed or unverified with evidence. Mark the release not ready if a required protection fails or remains unverified. Fix and retest before release.
+
 ### Trackers and data
 
 1. Search the code and every dependency for analytics, advertising, crash-reporting, session-recording and social-media kits, tracking pixels, device fingerprinting and advertising IDs.
@@ -180,6 +201,8 @@ Recommend one before launch if the project is aimed at children, or involves hea
 - Ask before making fixes, unless the user already asked for them. After fixing, rerun the tests and recheck the affected parts.
 
 ## 11. Launch
+
+Run the section 9 audience checks before beta testing and again on the final release build. Resolve any failed or unverified required protections before proceeding.
 
 ### Beta test first
 
